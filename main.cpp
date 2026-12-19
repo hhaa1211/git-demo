@@ -5,12 +5,14 @@
 #include <string>
 #include "TietHoc.h"
 #include "GiangVien.h"
+#include "LopHocPhan.h"
 #include<vector>
 using namespace std;
 vector<GiangVien> danhSachGV;
 vector<TietHoc> danhSachTietHoc;
 QuanLyLich quanLy;
 vector<PhongHoc*> cacPhongDaCapPhat;
+vector<LopHocPhan*> danhSachLopHocPhan;
 using namespace std;
 // Them giang vien
 void themGiangVien() {
@@ -78,6 +80,214 @@ void xoaGiangVien() {
 
     cout << "Khong tim thay giang vien!" << endl;
 }
+
+void themLopHocPhan() {
+    if (danhSachGV.empty()) {
+        cout << "Can them giang vien truoc!\n";
+        return;
+    }
+
+    if (danhSachTietHoc.empty()) {
+        cout << "Can them tiet hoc truoc!\n";
+        return;
+    }
+
+    string ma, ten;
+    int siSo, loai, chonGV, chonTiet;
+
+    cout << "\n===== THEM LOP HOC PHAN =====\n";
+
+    cout << "Nhap ma lop: ";
+    cin >> ws;
+    getline(cin, ma);
+
+    cout << "Nhap ten hoc phan: ";
+    getline(cin, ten);
+
+    cout << "Nhap si so: ";
+    cin >> siSo;
+
+    if (siSo <= 0) {
+        cout << "Si so khong hop le!\n";
+        return;
+    }
+
+    cout << "\n1. Lop ly thuyet";
+    cout << "\n2. Lop thuc hanh";
+    cout << "\nChon loai lop: ";
+    cin >> loai;
+
+    if (loai != 1 && loai != 2) {
+        cout << "Loai lop khong hop le!\n";
+        return;
+    }
+
+    // Chon giang vien
+    cout << "\n===== DANH SACH GIANG VIEN =====\n";
+
+    for (int i = 0; i < danhSachGV.size(); i++) {
+        cout << i + 1 << ". "
+             << danhSachGV[i].getMaGV() << " - "
+             << danhSachGV[i].getHoTen() << endl;
+    }
+
+    cout << "Chon giang vien: ";
+    cin >> chonGV;
+
+    if (chonGV < 1 || chonGV > danhSachGV.size()) {
+        cout << "Giang vien khong hop le!\n";
+        return;
+    }
+
+    // Chon tiet hoc
+    cout << "\n===== DANH SACH TIET HOC =====\n";
+
+    for (int i = 0; i < danhSachTietHoc.size(); i++) {
+        cout << "\nTiet hoc thu " << i + 1 << ":\n";
+        danhSachTietHoc[i].hienThi();
+    }
+
+    cout << "Chon tiet hoc: ";
+    cin >> chonTiet;
+
+    if (chonTiet < 1 || chonTiet > danhSachTietHoc.size()) {
+        cout << "Tiet hoc khong hop le!\n";
+        return;
+    }
+
+    GiangVien gv = danhSachGV[chonGV - 1];
+    TietHoc tiet = danhSachTietHoc[chonTiet - 1];
+
+    LopHocPhan* lop = NULL;
+
+    if (loai == 1) {
+        lop = new LopLyThuyet(ma, ten, siSo, gv, tiet);
+    }
+    else {
+        lop = new LopThucHanh(ma, ten, siSo, gv, tiet);
+    }
+
+    danhSachLopHocPhan.push_back(lop);
+
+    cout << "Them lop hoc phan thanh cong!\n";
+}
+
+void hienThiDanhSachLopHocPhan() {
+    if (danhSachLopHocPhan.empty()) {
+        cout << "Danh sach lop hoc phan dang rong!\n";
+        return;
+    }
+
+    cout << "\n===== DANH SACH LOP HOC PHAN =====\n";
+
+    for (int i = 0; i < danhSachLopHocPhan.size(); i++) {
+        cout << "\nLop hoc phan thu " << i + 1 << ":\n";
+
+        danhSachLopHocPhan[i]->hienThi();
+
+        cout << "-----------------------------\n";
+    }
+}
+void kiemTraPhongPhuHop() {
+    if (danhSachLopHocPhan.empty()) {
+        cout << "Chua co lop hoc phan!\n";
+        return;
+    }
+
+    if (cacPhongDaCapPhat.empty()) {
+        cout << "Chua co phong hoc!\n";
+        return;
+    }
+
+    hienThiDanhSachLopHocPhan();
+
+    int chon;
+    cout << "Nhap so thu tu lop hoc phan can kiem tra: ";
+    cin >> chon;
+
+    if (chon < 1 || chon > danhSachLopHocPhan.size()) {
+        cout << "Lua chon khong hop le!\n";
+        return;
+    }
+
+    LopHocPhan* lop = danhSachLopHocPhan[chon - 1];
+    bool timThay = false;
+
+    cout << "\nCac phong phu hop:\n";
+
+    for (int i = 0; i < cacPhongDaCapPhat.size(); i++) {
+        PhongHoc* phong = cacPhongDaCapPhat[i];
+
+        if (lop->kiemTraXep(*phong)) {
+            cout << "Ma phong: " << phong->getMaPhong()
+                 << " | Loai phong: " << phong->loaiPhong()
+                 << " | Suc chua: " << phong->sucChua() << endl;
+
+            timThay = true;
+        }
+    }
+
+    if (!timThay) {
+        cout << "Khong co phong nao phu hop!\n";
+    }
+}
+void hienThiThoiKhoaBieuTheoGiangVien() {
+    if (danhSachLopHocPhan.empty()) {
+        cout << "Chua co lop hoc phan!\n";
+        return;
+    }
+
+    string maGV;
+    cout << "Nhap ma giang vien: ";
+    cin >> maGV;
+
+    inThoiKhoaBieuTheoGiangVien(danhSachLopHocPhan, maGV);
+}
+void taoLopHocPhanMau() {
+    if (!danhSachLopHocPhan.empty()) {
+        cout << "Danh sach lop hoc phan da co du lieu!\n";
+        return;
+    }
+
+    taoDuLieuLopHocPhanMau(danhSachGV, danhSachLopHocPhan);
+
+    cout << "Da tao du lieu lop hoc phan mau!\n";
+}
+void menuLopHocPhan() {
+    int chon;
+
+    do {
+        cout << "\n===== QUAN LY LOP HOC PHAN =====\n";
+        cout << "1. Them lop hoc phan\n";
+        cout << "2. Hien thi danh sach lop hoc phan\n";
+        cout << "3. Kiem tra phong hoc phu hop\n";
+        cout << "4. Tao du lieu lop hoc phan mau\n";
+        cout << "0. Quay lai\n";
+        cout << "Nhap lua chon: ";
+        cin >> chon;
+
+        switch (chon) {
+            case 1:
+                themLopHocPhan();
+                break;
+            case 2:
+                hienThiDanhSachLopHocPhan();
+                break;
+            case 3:
+                kiemTraPhongPhuHop();
+                break;
+            case 4:
+                taoLopHocPhanMau();
+                break;
+            case 0:
+                break;
+            default:
+                cout << "Lua chon khong hop le!\n";
+        }
+
+    } while (chon != 0);
+}
+
 // Them tiet hoc
 void themTietHoc() {
     TietHoc tiet;
@@ -323,7 +533,7 @@ int main() {
                 break;
 
             case 2:
-                cout << "Chuc nang quan ly lop hoc phan." << endl;
+                menuLopHocPhan();
                 break;
 
             case 3:
@@ -335,7 +545,7 @@ int main() {
                 break;
 
             case 5:
-                cout << "Chuc nang hien thi thoi khoa bieu." << endl;
+                hienThiThoiKhoaBieuTheoGiangVien();
                 break;
 
             case 0:
@@ -347,6 +557,11 @@ int main() {
         }
 
     } while (luaChon != 0);
+    for (int i = 0; i < danhSachLopHocPhan.size(); i++) {
+    delete danhSachLopHocPhan[i];
+	}
+
+	danhSachLopHocPhan.clear();
 
     return 0;
 }
