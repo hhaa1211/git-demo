@@ -1,141 +1,125 @@
-#include <iostream>
 #include "QuanLyLich.h"
 #include "PhongHoc.h"
 #include "LopHocPhan.h"
-using namespace std;
+#include <iostream>
 
-// Ham khoi tao
-QuanLyLich::QuanLyLich() {
-    soPhong = 0;
+QuanLyLich::QuanLyLich() : soPhong(0) {}
+
+PhongHoc* QuanLyLich::timPhong(const string& maPhong) const {
+    for (int i = 0; i < soPhong; i++) {
+        if (dsPhong[i] && dsPhong[i]->getMaPhong() == maPhong) return dsPhong[i];
+    }
+    return NULL;
 }
 
-// Them phong hoc
 void QuanLyLich::themPhong(PhongHoc* p) {
-    if (p == NULL) {
-        cout << "Phong hoc khong hop le!\n";
-        return;
-    }
-
-    if (soPhong >= MAX_PHONG) {
-        cout << "Danh sach phong hoc da day!\n";
-        return;
-    }
-
-    dsPhong[soPhong] = p;
-    soPhong++;
+    if (!p || soPhong >= MAX_PHONG) return;
+    dsPhong[soPhong++] = p;
 }
 
-// Hien thi danh sach phong
 void QuanLyLich::hienThiDanhSachPhong() const {
     if (soPhong == 0) {
         cout << "Danh sach phong hoc dang rong!\n";
         return;
     }
-
     for (int i = 0; i < soPhong; i++) {
-        cout << "\nPhong hoc thu " << i + 1 << endl;
-        cout << "Ma phong: " << dsPhong[i]->getMaPhong() << endl;
-        cout << "Loai phong: " << dsPhong[i]->loaiPhong() << endl;
-        cout << "Suc chua: " << dsPhong[i]->sucChua() << endl;
-        cout << "----------------------\n";
+        cout << (i + 1) << ". " << dsPhong[i]->getMaPhong()
+             << " | " << dsPhong[i]->loaiPhong()
+             << " | Suc chua: " << dsPhong[i]->sucChua() << endl;
     }
 }
 
-// In mot dong thong tin cua lop hoc phan
 void QuanLyLich::inMotLop(const LopHocPhan* lop) const {
-    const TietHoc& tiet = lop->getTietHoc();
-
-    cout << lop->getMaLop() << " | "
-         << lop->getTenHocPhan() << " | "
-         << tiet.getNgayHoc() << " | "
-         << "Tiet " << tiet.getTietBatDau() << "-" << tiet.getTietKetThuc() << " | "
-         << "GV: " << lop->getGiangVien().getHoTen() << " | ";
-
-    if (lop->getMaPhong().empty()) {
-        cout << "Chua xep phong" << endl;
-    }
-    else {
-        cout << "Phong " << lop->getMaPhong() << endl;
-    }
+    if (!lop) return;
+    const TietHoc& t = lop->getTietHoc();
+    cout << lop->getMaLop() << " | " << lop->getTenHocPhan()
+         << " | " << t.getNgayHoc() << " (" << t.getTietBatDau() << "-" << t.getTietKetThuc() << ")"
+         << " | GV: " << lop->getGiangVien().getHoTen()
+         << " | Phong: " << (lop->getMaPhong().empty() ? "Chua xep" : lop->getMaPhong()) << endl;
 }
 
-// In lich hoc cua mot phong
-void QuanLyLich::inLichTheoPhong(const vector<LopHocPhan*>& dsLop,
-                                 const string& maPhong) const {
-    bool timThay = false;
-
-    cout << "\n===== LICH HOC PHONG " << maPhong << " =====\n";
-
-    for (int i = 0; i < dsLop.size(); i++) {
-        if (dsLop[i]->getMaPhong() == maPhong) {
+void QuanLyLich::inLichTheoPhong(const vector<LopHocPhan*>& dsLop, const string& maPhong) const {
+    bool co = false;
+    for (int i = 0; i < (int)dsLop.size(); i++) {
+        if (dsLop[i] && dsLop[i]->getMaPhong() == maPhong) {
             inMotLop(dsLop[i]);
-            timThay = true;
+            co = true;
         }
     }
-
-    if (!timThay) {
-        cout << "Phong nay chua co lop nao!\n";
-    }
+    if (!co) cout << "Phong nay chua co lop nao!\n";
 }
 
-// In lich hoc trong mot ngay
-void QuanLyLich::inLichTheoNgay(const vector<LopHocPhan*>& dsLop,
-                                const string& ngay) const {
-    bool timThay = false;
-
-    cout << "\n===== LICH HOC " << ngay << " =====\n";
-
-    for (int i = 0; i < dsLop.size(); i++) {
-        if (dsLop[i]->getTietHoc().getNgayHoc() == ngay) {
+void QuanLyLich::inLichTheoNgay(const vector<LopHocPhan*>& dsLop, const string& ngay) const {
+    bool co = false;
+    for (int i = 0; i < (int)dsLop.size(); i++) {
+        if (dsLop[i] && dsLop[i]->getTietHoc().getNgayHoc() == ngay) {
             inMotLop(dsLop[i]);
-            timThay = true;
+            co = true;
         }
     }
-
-    if (!timThay) {
-        cout << "Khong co lop nao hoc ngay nay!\n";
-    }
+    if (!co) cout << "Khong co lop nao trong ngay nay!\n";
 }
 
-// In cac lop chua xep duoc phong
 void QuanLyLich::inLopChuaXep(const vector<LopHocPhan*>& dsLop) const {
-    bool coLop = false;
-
-    cout << "\n===== LOP CHUA XEP DUOC PHONG =====\n";
-
-    for (int i = 0; i < dsLop.size(); i++) {
-        if (dsLop[i]->getMaPhong().empty()) {
+    bool co = false;
+    for (int i = 0; i < (int)dsLop.size(); i++) {
+        if (dsLop[i] && dsLop[i]->getMaPhong().empty()) {
             inMotLop(dsLop[i]);
-            coLop = true;
+            co = true;
         }
     }
-
-    if (!coLop) {
-        cout << "Tat ca cac lop da duoc xep phong!\n";
-    }
+    if (!co) cout << "Tat ca lop da duoc xep phong!\n";
 }
 
-// Kiem tra giang vien bi trung lich day
 void QuanLyLich::kiemTraTrungGiangVien(const vector<LopHocPhan*>& dsLop) const {
-    bool biTrung = false;
-
-    for (int i = 0; i < dsLop.size(); i++) {
-        for (int j = i + 1; j < dsLop.size(); j++) {
-            bool cungGV = dsLop[i]->getGiangVien().getMaGV()
-                       == dsLop[j]->getGiangVien().getMaGV();
-
-            bool trungGio = dsLop[i]->getTietHoc().trungTiet(dsLop[j]->getTietHoc());
-
-            if (cungGV && trungGio) {
-                cout << "Giang vien " << dsLop[i]->getGiangVien().getHoTen()
-                     << " bi trung lich: lop " << dsLop[i]->getMaLop()
-                     << " va lop " << dsLop[j]->getMaLop() << endl;
-                biTrung = true;
+    bool loi = false;
+    for (int i = 0; i < (int)dsLop.size(); i++) {
+        for (int j = i + 1; j < (int)dsLop.size(); j++) {
+            if (!dsLop[i] || !dsLop[j]) continue;
+            if (dsLop[i]->getGiangVien().getMaGV() == dsLop[j]->getGiangVien().getMaGV() &&
+                dsLop[i]->getTietHoc().trungTiet(dsLop[j]->getTietHoc())) {
+                cout << "[TRUNG GV] " << dsLop[i]->getMaLop() << " va " << dsLop[j]->getMaLop() << endl;
+                loi = true;
             }
         }
     }
-
-    if (!biTrung) {
-        cout << "Khong co giang vien nao bi trung lich!\n";
-    }
+    if (!loi) cout << "Khong trung lich giang vien.\n";
 }
+
+void QuanLyLich::kiemTraTrungPhong(const vector<LopHocPhan*>& dsLop) const {
+    bool loi = false;
+    for (int i = 0; i < (int)dsLop.size(); i++) {
+        for (int j = i + 1; j < (int)dsLop.size(); j++) {
+            if (!dsLop[i] || !dsLop[j]) continue;
+            if (!dsLop[i]->getMaPhong().empty() &&
+                dsLop[i]->getMaPhong() == dsLop[j]->getMaPhong() &&
+                dsLop[i]->getTietHoc().trungTiet(dsLop[j]->getTietHoc())) {
+                cout << "[TRUNG PHONG] " << dsLop[i]->getMaLop() << " va " << dsLop[j]->getMaLop() << endl;
+                loi = true;
+            }
+        }
+    }
+    if (!loi) cout << "Khong trung phong hoc.\n";
+}
+
+void QuanLyLich::kiemTraVuotSucChua(const vector<LopHocPhan*>& dsLop) const {
+    bool loi = false;
+    for (int i = 0; i < (int)dsLop.size(); i++) {
+        LopHocPhan* lop = dsLop[i];
+        if (!lop || lop->getMaPhong().empty()) continue;
+        PhongHoc* p = timPhong(lop->getMaPhong());
+        if (p && lop->getSiSo() > p->sucChua()) {
+            cout << "[VUOT SUC CHUA] " << lop->getMaLop()
+                 << " (" << lop->getSiSo() << "/" << p->sucChua() << ")\n";
+            loi = true;
+        }
+    }
+    if (!loi) cout << "Khong co lop vuot suc chua.\n";
+}
+
+void QuanLyLich::kiemTraTatCaXungDot(const vector<LopHocPhan*>& dsLop) const {
+    kiemTraTrungPhong(dsLop);
+    kiemTraTrungGiangVien(dsLop);
+    kiemTraVuotSucChua(dsLop);
+}
+
