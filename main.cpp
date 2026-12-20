@@ -6,6 +6,7 @@
 #include "TietHoc.h"
 #include "GiangVien.h"
 #include "LopHocPhan.h"
+#include "XepLich.h"
 #include<vector>
 using namespace std;
 vector<GiangVien> danhSachGV;
@@ -13,17 +14,18 @@ vector<TietHoc> danhSachTietHoc;
 QuanLyLich quanLy;
 vector<PhongHoc*> cacPhongDaCapPhat;
 vector<LopHocPhan*> danhSachLopHocPhan;
+XepLich boXepLich;
 using namespace std;
 // Them giang vien
 void themGiangVien() {
     string ma, ten;
 
-    cout << "Nhap ma giang vien: ";
-    cin >> ws;
-    getline(cin, ma);
+   	cout << "Nhap ma giang vien: ";
+	cin >> ma;
 
-    cout << "Nhap ho ten giang vien: ";
-    getline(cin, ten);
+	cout << "Nhap ho ten giang vien: ";
+	cin.ignore(numeric_limits<streamsize>::max(), '\n');
+	getline(cin, ten);
 
     GiangVien gv(ma, ten);
     danhSachGV.push_back(gv);
@@ -243,6 +245,53 @@ void hienThiThoiKhoaBieuTheoGiangVien() {
 
     inThoiKhoaBieuTheoGiangVien(danhSachLopHocPhan, maGV);
 }
+void hienThiThoiKhoaBieuTheoPhong() {
+    if (danhSachLopHocPhan.empty()) {
+        cout << "Chua co lop hoc phan!\n";
+        return;
+    }
+
+    string maPhong;
+
+    cout << "Nhap ma phong can xem: ";
+    cin >> ws;
+    getline(cin, maPhong);
+
+    quanLy.inLichTheoPhong(danhSachLopHocPhan, maPhong);
+}
+void menuThoiKhoaBieu() {
+    int chon;
+
+    do {
+        cout << "\n===== HIEN THI THOI KHOA BIEU =====\n";
+        cout << "1. Xem theo giang vien\n";
+        cout << "2. Xem theo phong hoc\n";
+        cout << "3. Kiem tra trung lich giang vien\n";
+        cout << "0. Quay lai\n";
+        cout << "Nhap lua chon: ";
+        cin >> chon;
+
+        switch (chon) {
+            case 1:
+                hienThiThoiKhoaBieuTheoGiangVien();
+                break;
+
+            case 2:
+                hienThiThoiKhoaBieuTheoPhong();
+                break;
+            case 3:
+    			quanLy.kiemTraTrungGiangVien(danhSachLopHocPhan);
+    			break;
+
+            case 0:
+                break;
+
+            default:
+                cout << "Lua chon khong hop le!\n";
+        }
+
+    } while (chon != 0);
+}
 void taoLopHocPhanMau() {
     if (!danhSachLopHocPhan.empty()) {
         cout << "Danh sach lop hoc phan da co du lieu!\n";
@@ -443,7 +492,8 @@ void hienThiMenu() {
     cout << "2. Quan ly lop hoc phan" << endl;
     cout << "3. Quan ly giang vien" << endl;
     cout << "4. Xep lich hoc" << endl;
-    cout << "5. Hien thi thoi khoa bieu" << endl;
+    cout << "5. Quan ly tiet hoc" << endl;
+    cout << "6. Hien thi thoi khoa bieu" << endl;
     cout << "0. Thoat chuong trinh" << endl;
     cout << "============================================" << endl;
     cout << "Nhap lua chon: ";
@@ -520,6 +570,36 @@ void menuTietHoc() {
 
     } while (chon != 0);
 }
+void thucHienXepLich() {
+    if (danhSachLopHocPhan.empty()) {
+        cout << "Chua co lop hoc phan!\n";
+        return;
+    }
+
+    if (cacPhongDaCapPhat.empty()) {
+        cout << "Chua co phong hoc!\n";
+        return;
+    }
+
+    int tongLop = danhSachLopHocPhan.size();
+    int soLopXet = (tongLop > MAX_LOP) ? MAX_LOP : tongLop;
+
+    int soLopDaXep = boXepLich.xepLich(
+        danhSachLopHocPhan,
+        cacPhongDaCapPhat
+    );
+
+    cout << "\nDa xep duoc " << soLopDaXep
+         << "/" << soLopXet << " lop.\n";
+
+    if (tongLop > MAX_LOP) {
+        cout << "Luu y: Chi xu ly " << MAX_LOP
+             << " lop dau tien.\n";
+    }
+
+    cout << "\nDanh sach lop chua xep duoc:\n";
+    quanLy.inLopChuaXep(danhSachLopHocPhan);
+}
 int main() {
     int luaChon;
 
@@ -541,12 +621,16 @@ int main() {
                 break;
 
             case 4:
-             	menuTietHoc();
+             	thucHienXepLich();
                 break;
 
             case 5:
-                hienThiThoiKhoaBieuTheoGiangVien();
-                break;
+    			menuTietHoc();
+    			break;
+
+			case 6:
+    			menuThoiKhoaBieu();
+    			break;
 
             case 0:
                 cout << "Dang thoat chuong trinh..." << endl;

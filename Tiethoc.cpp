@@ -1,5 +1,5 @@
 #include "TietHoc.h"
-
+#include <limits>
 // Ham khoi tao
 TietHoc::TietHoc(string ngay, int batDau, int ketThuc) {
     ngayHoc = ngay;

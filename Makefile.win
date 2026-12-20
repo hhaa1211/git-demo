@@ -4,8 +4,8 @@
 CPP      = g++.exe
 CC       = gcc.exe
 WINDRES  = windres.exe
-OBJ      = GiangVien.o LopHocPhan.o main.o Phonghoc.o QuanLyLich.o Tiethoc.o Xeplich.o
-LINKOBJ  = GiangVien.o LopHocPhan.o main.o Phonghoc.o QuanLyLich.o Tiethoc.o Xeplich.o
+OBJ      = GiangVien.o LopHocPhan.o main.o PhongHoc.o QuanLyLich.o TietHoc.o XepLich.o
+LINKOBJ  = GiangVien.o LopHocPhan.o main.o PhongHoc.o QuanLyLich.o TietHoc.o XepLich.o
 LIBS     = -L"C:/Program Files (x86)/Dev-Cpp/MinGW64/lib" -L"C:/Program Files (x86)/Dev-Cpp/MinGW64/x86_64-w64-mingw32/lib" -static-libgcc
 INCS     = -I"C:/Program Files (x86)/Dev-Cpp/MinGW64/include" -I"C:/Program Files (x86)/Dev-Cpp/MinGW64/x86_64-w64-mingw32/include" -I"C:/Program Files (x86)/Dev-Cpp/MinGW64/lib/gcc/x86_64-w64-mingw32/4.9.2/include"
 CXXINCS  = -I"C:/Program Files (x86)/Dev-Cpp/MinGW64/include" -I"C:/Program Files (x86)/Dev-Cpp/MinGW64/x86_64-w64-mingw32/include" -I"C:/Program Files (x86)/Dev-Cpp/MinGW64/lib/gcc/x86_64-w64-mingw32/4.9.2/include" -I"C:/Program Files (x86)/Dev-Cpp/MinGW64/lib/gcc/x86_64-w64-mingw32/4.9.2/include/c++"
@@ -33,14 +33,14 @@ LopHocPhan.o: LopHocPhan.cpp
 main.o: main.cpp
 	$(CPP) -c main.cpp -o main.o $(CXXFLAGS)
 
-Phonghoc.o: Phonghoc.cpp
-	$(CPP) -c Phonghoc.cpp -o Phonghoc.o $(CXXFLAGS)
+PhongHoc.o: PhongHoc.cpp
+	$(CPP) -c PhongHoc.cpp -o PhongHoc.o $(CXXFLAGS)
 
 QuanLyLich.o: QuanLyLich.cpp
 	$(CPP) -c QuanLyLich.cpp -o QuanLyLich.o $(CXXFLAGS)
 
-Tiethoc.o: Tiethoc.cpp
-	$(CPP) -c Tiethoc.cpp -o Tiethoc.o $(CXXFLAGS)
+TietHoc.o: TietHoc.cpp
+	$(CPP) -c TietHoc.cpp -o TietHoc.o $(CXXFLAGS)
 
-Xeplich.o: Xeplich.cpp
-	$(CPP) -c Xeplich.cpp -o Xeplich.o $(CXXFLAGS)
+XepLich.o: XepLich.cpp
+	$(CPP) -c XepLich.cpp -o XepLich.o $(CXXFLAGS)
