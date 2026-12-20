@@ -15,27 +15,23 @@ private:
     PhongHoc* dsPhong[MAX_PHONG];
     int soPhong;
 
-    // In mot dong thong tin cua lop hoc phan
     void inMotLop(const LopHocPhan* lop) const;
+    PhongHoc* timPhong(const string& maPhong) const;
 
 public:
     QuanLyLich();
-
     void themPhong(PhongHoc* p);
-
     void hienThiDanhSachPhong() const;
 
-    // In lich hoc cua mot phong
     void inLichTheoPhong(const vector<LopHocPhan*>& dsLop, const string& maPhong) const;
-
-    // In lich hoc trong mot ngay
     void inLichTheoNgay(const vector<LopHocPhan*>& dsLop, const string& ngay) const;
-
-    // In cac lop chua xep duoc phong
     void inLopChuaXep(const vector<LopHocPhan*>& dsLop) const;
 
-    // Kiem tra giang vien bi trung lich day
     void kiemTraTrungGiangVien(const vector<LopHocPhan*>& dsLop) const;
+    void kiemTraTrungPhong(const vector<LopHocPhan*>& dsLop) const;
+    void kiemTraVuotSucChua(const vector<LopHocPhan*>& dsLop) const;
+    void kiemTraTatCaXungDot(const vector<LopHocPhan*>& dsLop) const;
 };
 
 #endif
+
