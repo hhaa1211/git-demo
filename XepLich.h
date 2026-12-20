@@ -9,28 +9,43 @@ class PhongHoc;
 
 const int MAX_LOP = 100;
 
-// Xep phong cho cac lop hoc phan bang thuat toan to mau do thi
-// - Moi lop hoc phan la mot dinh
-// - Hai lop trung gio hoc thi noi bang mot canh
-// - Moi phong hoc la mot mau (hai lop co canh noi khong duoc cung phong)
+// LOP CO SO: dinh nghia giao dien chung cho cac chien luoc xep lich
 class XepLich {
-private:
-    bool xungDot[MAX_LOP][MAX_LOP];  // xungDot[i][j] = true: lop i va lop j trung gio
-    int mau[MAX_LOP];                // mau[i] = vi tri phong cua lop i (-1 la chua xep)
+protected:
+    bool xungDot[MAX_LOP][MAX_LOP];
+    int mau[MAX_LOP];
     int soLop;
 
-    // Tao do thi xung dot tu danh sach lop
     void taoDoThi(const vector<LopHocPhan*>& dsLop);
-
-    // Kiem tra lop i co the dung phong p khong (khong trung voi lop da xep)
     bool phongDungDuoc(int i, int p) const;
+
+    // Ham dung chung de thuc hien viec xep lich
+    int xepTheoThuTu(const vector<LopHocPhan*>& dsLop,
+                     const vector<PhongHoc*>& dsPhong,
+                     const vector<int>& thuTu,
+                     bool uuTienPhongPhuHop);
 
 public:
     XepLich();
+    virtual ~XepLich() {}
 
-    // Xep phong cho tat ca cac lop, tra ve so lop xep duoc
+    // Ham ao thuan tuy: moi chien luoc se co cach xep rieng
+    virtual int xepLich(const vector<LopHocPhan*>& dsLop,
+                        const vector<PhongHoc*>& dsPhong) = 0;
+};
+
+// CHIEN LUOC 1: Uu tien phong phu hop
+class XepTheoPhongPhuHop : public XepLich {
+public:
     int xepLich(const vector<LopHocPhan*>& dsLop,
-                const vector<PhongHoc*>& dsPhong);
+                const vector<PhongHoc*>& dsPhong) override;
+};
+
+// CHIEN LUOC 2: Uu tien lich giang vien
+class XepTheoGiangVien : public XepLich {
+public:
+    int xepLich(const vector<LopHocPhan*>& dsLop,
+                const vector<PhongHoc*>& dsPhong) override;
 };
 
 #endif
