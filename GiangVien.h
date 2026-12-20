@@ -14,7 +14,7 @@ public:
     // Ham khoi tao
     GiangVien(string ma = "", string ten = "");
 
-    // Cac ham lay thong tin
+    // Ham lay thong tin
     string getMaGV() const;
     string getHoTen() const;
 
@@ -22,7 +22,7 @@ public:
     void setMaGV(string ma);
     void setHoTen(string ten);
 
-    // Ham xuat thong tin
+    // Ham hien thi
     void hienThi() const;
 };
 
