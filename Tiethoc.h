@@ -23,6 +23,7 @@ public:
 
     int operator-(const TietHoc& other) const;
     bool operator<(const TietHoc& other) const;
+    bool operator==(const TietHoc& other) const;
     bool trungTiet(const TietHoc& other) const;
 };
 
