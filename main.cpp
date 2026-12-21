@@ -1,3 +1,4 @@
+
 #include <iostream>
 #include <limits>
 #include <string>
@@ -39,6 +40,14 @@ void themGiangVien() {
 
     cout << "Nhap ma giang vien: ";
     cin >> ma;
+
+    // Kiem tra trung ma giang vien
+    for (int i = 0; i < danhSachGV.size(); i++) {
+        if (danhSachGV[i].getMaGV() == ma) {
+            cout << "Ma giang vien da ton tai!\n";
+            return;
+        }
+    }
 
     cout << "Nhap ho ten giang vien: ";
     cin.ignore(numeric_limits<streamsize>::max(), '\n');
@@ -123,6 +132,14 @@ void themLopHocPhan() {
     cout << "Nhap ma lop: ";
     cin >> ws;
     getline(cin, ma);
+
+    // Kiem tra trung ma lop hoc phan
+    for (int i = 0; i < danhSachLopHocPhan.size(); i++) {
+        if (danhSachLopHocPhan[i]->getMaLop() == ma) {
+            cout << "Ma lop hoc phan da ton tai!\n";
+            return;
+        }
+    }
 
     cout << "Nhap ten hoc phan: ";
     getline(cin, ten);
@@ -373,21 +390,16 @@ void themTietHoc() {
     TietHoc tiet;
     tiet.nhap();
 
-    bool biTrung = false;
-
+    // Kiem tra trung tiet hoc
     for (int i = 0; i < danhSachTietHoc.size(); i++) {
-        if (tiet.trungTiet(danhSachTietHoc[i])) {
-            biTrung = true;
-            break;
+        if (danhSachTietHoc[i] == tiet) {
+            cout << "Tiet hoc da ton tai!\n";
+            return;
         }
     }
 
-    if (biTrung) {
-        cout << "Tiet hoc bi trung voi lich da co!\n";
-    } else {
-        danhSachTietHoc.push_back(tiet);
-        cout << "Them tiet hoc thanh cong!\n";
-    }
+    danhSachTietHoc.push_back(tiet);
+    cout << "Them tiet hoc thanh cong!\n";
 }
 
 // Hien thi danh sach tiet hoc
@@ -419,6 +431,14 @@ void themPhongHoc() {
     cout << "Nhap ma phong: ";
     cin >> ws;
     getline(cin, ma);
+
+    // Kiem tra trung ma phong
+    for (int i = 0; i < cacPhongDaCapPhat.size(); i++) {
+        if (cacPhongDaCapPhat[i]->getMaPhong() == ma) {
+            cout << "Ma phong da ton tai!\n";
+            return;
+        }
+    }
 
     do {
         cout << "Nhap suc chua: ";
@@ -536,13 +556,13 @@ void chonChienLuocXepLich() {
 // Hien thi menu chinh
 void hienThiMenu() {
     cout << "\n========== QUAN LY THOI KHOA BIEU ==========\n";
-    cout << "1. Quan ly phong hoc\n";
-    cout << "2. Quan ly lop hoc phan\n";
-    cout << "3. Quan ly giang vien\n";
-    cout << "4. Xep lich hoc\n";
-    cout << "5. Quan ly tiet hoc\n";
-    cout << "6. Hien thi thoi khoa bieu\n";
-    cout << "7. Chon chien luoc xep lich\n";
+    cout << "1. Quan ly giang vien\n";
+    cout << "2. Quan ly phong hoc\n";
+    cout << "3. Quan ly tiet hoc\n";
+    cout << "4. Quan ly lop hoc phan\n";
+    cout << "5. Chon chien luoc xep lich\n";
+    cout << "6. Thuc hien xep lich\n";
+    cout << "7. Tra cuu thoi khoa bieu\n";
     cout << "0. Thoat chuong trinh\n";
     cout << "============================================\n";
     cout << "Nhap lua chon: ";
@@ -658,33 +678,41 @@ int main() {
         if (!nhapSoNguyen(luaChon)) continue;
 
         switch (luaChon) {
-            case 1:
-                menuPhongHoc();
-                break;
-            case 2:
-                menuLopHocPhan();
-                break;
-            case 3:
-                menuGiangVien();
-                break;
-            case 4:
-                thucHienXepLich();
-                break;
-            case 5:
-                menuTietHoc();
-                break;
-            case 6:
-                menuThoiKhoaBieu();
-                break;
-            case 7:
-                chonChienLuocXepLich();
-                break;
-            case 0:
-                cout << "Dang thoat chuong trinh...\n";
-                break;
-            default:
-                cout << "Lua chon khong hop le!\n";
-        }
+    		case 1:
+        		menuGiangVien();
+        		break;
+
+    		case 2:
+        		menuPhongHoc();
+        		break;
+
+    		case 3:
+        		menuTietHoc();
+        		break;
+
+    		case 4:
+        		menuLopHocPhan();
+        		break;
+
+    		case 5:
+        		chonChienLuocXepLich();
+        		break;
+
+    		case 6:
+        		thucHienXepLich();
+        		break;
+
+    		case 7:
+        		menuThoiKhoaBieu();
+        		break;
+
+    		case 0:
+        		cout << "Thoat chuong trinh!\n";
+        		break;
+
+    		default:
+        		cout << "Lua chon khong hop le!\n";
+		}
 
     } while (luaChon != 0);
 
@@ -702,3 +730,5 @@ int main() {
 
     return 0;
 }
+
+
