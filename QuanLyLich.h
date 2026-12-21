@@ -1,8 +1,8 @@
 #ifndef QUANLYLICH_H
 #define QUANLYLICH_H
 
-#include <vector>
 #include <string>
+#include <vector>
 using namespace std;
 
 class PhongHoc;
@@ -34,4 +34,3 @@ public:
 };
 
 #endif
-

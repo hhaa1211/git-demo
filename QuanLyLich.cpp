@@ -3,17 +3,20 @@
 #include "LopHocPhan.h"
 #include <iostream>
 
-QuanLyLich::QuanLyLich() : soPhong(0) {}
+QuanLyLich::QuanLyLich() : soPhong(0) {
+    for (int i = 0; i < MAX_PHONG; i++) dsPhong[i] = NULL;
+}
 
 PhongHoc* QuanLyLich::timPhong(const string& maPhong) const {
     for (int i = 0; i < soPhong; i++) {
-        if (dsPhong[i] && dsPhong[i]->getMaPhong() == maPhong) return dsPhong[i];
+        if (dsPhong[i] != NULL && dsPhong[i]->getMaPhong() == maPhong) return dsPhong[i];
     }
     return NULL;
 }
 
 void QuanLyLich::themPhong(PhongHoc* p) {
-    if (!p || soPhong >= MAX_PHONG) return;
+    if (p == NULL || soPhong >= MAX_PHONG) return;
+    if (timPhong(p->getMaPhong()) != NULL) return;
     dsPhong[soPhong++] = p;
 }
 
@@ -23,36 +26,54 @@ void QuanLyLich::hienThiDanhSachPhong() const {
         return;
     }
     for (int i = 0; i < soPhong; i++) {
-        cout << (i + 1) << ". " << dsPhong[i]->getMaPhong()
-             << " | " << dsPhong[i]->loaiPhong()
-             << " | Suc chua: " << dsPhong[i]->sucChua() << endl;
+        cout << (i + 1) << ". " << dsPhong[i]->getMaPhong() << " | " << dsPhong[i]->loaiPhong() << " | Suc chua: " << dsPhong[i]->sucChua() << endl;
     }
 }
 
 void QuanLyLich::inMotLop(const LopHocPhan* lop) const {
-    if (!lop) return;
+    if (lop == NULL) return;
     const TietHoc& t = lop->getTietHoc();
-    cout << lop->getMaLop() << " | " << lop->getTenHocPhan()
-         << " | " << t.getNgayHoc() << " (" << t.getTietBatDau() << "-" << t.getTietKetThuc() << ")"
-         << " | GV: " << lop->getGiangVien().getHoTen()
-         << " | Phong: " << (lop->getMaPhong().empty() ? "Chua xep" : lop->getMaPhong()) << endl;
+    string phongText = lop->getMaPhong().empty() ? "Chua xep" : lop->getMaPhong();
+    cout << lop->getMaLop() << " | " << lop->getTenHocPhan() << " | " << t.getNgayHoc() << " (" << t.getTietBatDau() << "-" << t.getTietKetThuc() << ") | GV: " << lop->getGiangVien().getHoTen() << " | Phong: " << phongText << endl;
 }
 
 void QuanLyLich::inLichTheoPhong(const vector<LopHocPhan*>& dsLop, const string& maPhong) const {
-    bool co = false;
+    if (timPhong(maPhong) == NULL) {
+        cout << "Khong tim thay phong hoc!\n";
+        return;
+    }
+
+    // Luu tam vao mang tinh de sap xep tang dan theo tiet hoc
+    LopHocPhan* ketQua[100];
+    int dem = 0;
     for (int i = 0; i < (int)dsLop.size(); i++) {
-        if (dsLop[i] && dsLop[i]->getMaPhong() == maPhong) {
-            inMotLop(dsLop[i]);
-            co = true;
+        if (dsLop[i] != NULL && dsLop[i]->getMaPhong() == maPhong && dem < 100) {
+            ketQua[dem++] = dsLop[i];
         }
     }
-    if (!co) cout << "Phong nay chua co lop nao!\n";
+
+    if (dem == 0) {
+        cout << "Phong nay chua co lop nao!\n";
+        return;
+    }
+
+    for (int i = 0; i < dem - 1; i++) {
+        for (int j = i + 1; j < dem; j++) {
+            if (ketQua[j]->getTietHoc() < ketQua[i]->getTietHoc()) {
+                LopHocPhan* tam = ketQua[i];
+                ketQua[i] = ketQua[j];
+                ketQua[j] = tam;
+            }
+        }
+    }
+
+    for (int i = 0; i < dem; i++) inMotLop(ketQua[i]);
 }
 
 void QuanLyLich::inLichTheoNgay(const vector<LopHocPhan*>& dsLop, const string& ngay) const {
     bool co = false;
     for (int i = 0; i < (int)dsLop.size(); i++) {
-        if (dsLop[i] && dsLop[i]->getTietHoc().getNgayHoc() == ngay) {
+        if (dsLop[i] != NULL && dsLop[i]->getTietHoc().getNgayHoc() == ngay) {
             inMotLop(dsLop[i]);
             co = true;
         }
@@ -63,7 +84,7 @@ void QuanLyLich::inLichTheoNgay(const vector<LopHocPhan*>& dsLop, const string& 
 void QuanLyLich::inLopChuaXep(const vector<LopHocPhan*>& dsLop) const {
     bool co = false;
     for (int i = 0; i < (int)dsLop.size(); i++) {
-        if (dsLop[i] && dsLop[i]->getMaPhong().empty()) {
+        if (dsLop[i] != NULL && dsLop[i]->getMaPhong().empty()) {
             inMotLop(dsLop[i]);
             co = true;
         }
@@ -73,11 +94,11 @@ void QuanLyLich::inLopChuaXep(const vector<LopHocPhan*>& dsLop) const {
 
 void QuanLyLich::kiemTraTrungGiangVien(const vector<LopHocPhan*>& dsLop) const {
     bool loi = false;
-    for (int i = 0; i < (int)dsLop.size(); i++) {
-        for (int j = i + 1; j < (int)dsLop.size(); j++) {
-            if (!dsLop[i] || !dsLop[j]) continue;
-            if (dsLop[i]->getGiangVien().getMaGV() == dsLop[j]->getGiangVien().getMaGV() &&
-                dsLop[i]->getTietHoc().trungTiet(dsLop[j]->getTietHoc())) {
+    int n = (int)dsLop.size();
+    for (int i = 0; i < n; i++) {
+        for (int j = i + 1; j < n; j++) {
+            if (dsLop[i] == NULL || dsLop[j] == NULL) continue;
+            if (dsLop[i]->getGiangVien().getMaGV() == dsLop[j]->getGiangVien().getMaGV() && dsLop[i]->getTietHoc().trungTiet(dsLop[j]->getTietHoc())) {
                 cout << "[TRUNG GV] " << dsLop[i]->getMaLop() << " va " << dsLop[j]->getMaLop() << endl;
                 loi = true;
             }
@@ -88,12 +109,11 @@ void QuanLyLich::kiemTraTrungGiangVien(const vector<LopHocPhan*>& dsLop) const {
 
 void QuanLyLich::kiemTraTrungPhong(const vector<LopHocPhan*>& dsLop) const {
     bool loi = false;
-    for (int i = 0; i < (int)dsLop.size(); i++) {
-        for (int j = i + 1; j < (int)dsLop.size(); j++) {
-            if (!dsLop[i] || !dsLop[j]) continue;
-            if (!dsLop[i]->getMaPhong().empty() &&
-                dsLop[i]->getMaPhong() == dsLop[j]->getMaPhong() &&
-                dsLop[i]->getTietHoc().trungTiet(dsLop[j]->getTietHoc())) {
+    int n = (int)dsLop.size();
+    for (int i = 0; i < n; i++) {
+        for (int j = i + 1; j < n; j++) {
+            if (dsLop[i] == NULL || dsLop[j] == NULL) continue;
+            if (!dsLop[i]->getMaPhong().empty() && dsLop[i]->getMaPhong() == dsLop[j]->getMaPhong() && dsLop[i]->getTietHoc().trungTiet(dsLop[j]->getTietHoc())) {
                 cout << "[TRUNG PHONG] " << dsLop[i]->getMaLop() << " va " << dsLop[j]->getMaLop() << endl;
                 loi = true;
             }
@@ -106,11 +126,10 @@ void QuanLyLich::kiemTraVuotSucChua(const vector<LopHocPhan*>& dsLop) const {
     bool loi = false;
     for (int i = 0; i < (int)dsLop.size(); i++) {
         LopHocPhan* lop = dsLop[i];
-        if (!lop || lop->getMaPhong().empty()) continue;
+        if (lop == NULL || lop->getMaPhong().empty()) continue;
         PhongHoc* p = timPhong(lop->getMaPhong());
-        if (p && lop->getSiSo() > p->sucChua()) {
-            cout << "[VUOT SUC CHUA] " << lop->getMaLop()
-                 << " (" << lop->getSiSo() << "/" << p->sucChua() << ")\n";
+        if (p != NULL && lop->getSiSo() > p->sucChua()) {
+            cout << "[VUOT SUC CHUA] " << lop->getMaLop() << " (" << lop->getSiSo() << "/" << p->sucChua() << ")\n";
             loi = true;
         }
     }
@@ -118,8 +137,8 @@ void QuanLyLich::kiemTraVuotSucChua(const vector<LopHocPhan*>& dsLop) const {
 }
 
 void QuanLyLich::kiemTraTatCaXungDot(const vector<LopHocPhan*>& dsLop) const {
+    cout << "\n===== KIEM TRA XUNG DOT =====\n";
     kiemTraTrungPhong(dsLop);
     kiemTraTrungGiangVien(dsLop);
     kiemTraVuotSucChua(dsLop);
 }
-
