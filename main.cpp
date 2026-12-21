@@ -271,7 +271,86 @@ void kiemTraPhongPhuHop() {
         cout << "Khong co phong nao phu hop!\n";
     }
 }
+// Xep phong hoc thu cong de kiem thu xung dot
+void xepPhongThuCong() {
+    if (danhSachLopHocPhan.empty()) {
+        cout << "Chua co lop hoc phan!\n";
+        return;
+    }
 
+    if (cacPhongDaCapPhat.empty()) {
+        cout << "Chua co phong hoc!\n";
+        return;
+    }
+
+    cout << "\n===== DANH SACH LOP HOC PHAN =====\n";
+
+    for (int i = 0; i < danhSachLopHocPhan.size(); i++) {
+        if (danhSachLopHocPhan[i] == NULL) continue;
+
+        cout << i + 1 << ". "
+             << danhSachLopHocPhan[i]->getMaLop()
+             << " - "
+             << danhSachLopHocPhan[i]->getTenHocPhan()
+             << " | Phong hien tai: "
+             << (danhSachLopHocPhan[i]->getMaPhong().empty()
+                 ? "Chua xep"
+                 : danhSachLopHocPhan[i]->getMaPhong())
+             << "\n";
+    }
+
+    int chonLop;
+
+    cout << "\nChon lop hoc phan can xep phong: ";
+    if (!nhapSoNguyen(chonLop)) return;
+
+    if (chonLop < 1 ||
+        chonLop > danhSachLopHocPhan.size() ||
+        danhSachLopHocPhan[chonLop - 1] == NULL) {
+        cout << "Lop hoc phan khong hop le!\n";
+        return;
+    }
+
+    cout << "\n===== DANH SACH PHONG HOC =====\n";
+
+    for (int i = 0; i < cacPhongDaCapPhat.size(); i++) {
+        if (cacPhongDaCapPhat[i] == NULL) continue;
+
+        cout << i + 1 << ". "
+             << cacPhongDaCapPhat[i]->getMaPhong()
+             << " | Loai: "
+             << cacPhongDaCapPhat[i]->loaiPhong()
+             << " | Suc chua: "
+             << cacPhongDaCapPhat[i]->sucChua()
+             << "\n";
+    }
+
+    int chonPhong;
+
+    cout << "\nChon phong muon gan: ";
+    if (!nhapSoNguyen(chonPhong)) return;
+
+    if (chonPhong < 1 ||
+        chonPhong > cacPhongDaCapPhat.size() ||
+        cacPhongDaCapPhat[chonPhong - 1] == NULL) {
+        cout << "Phong hoc khong hop le!\n";
+        return;
+    }
+
+    LopHocPhan* lop = danhSachLopHocPhan[chonLop - 1];
+    PhongHoc* phong = cacPhongDaCapPhat[chonPhong - 1];
+
+    // Gan phong thu cong, khong kiem tra xung dot
+    lop->setMaPhong(phong->getMaPhong());
+
+    cout << "\nDa gan phong thanh cong!\n";
+    cout << "Lop: " << lop->getMaLop() << "\n";
+    cout << "Phong: " << phong->getMaPhong() << "\n";
+
+    cout << "\nLuu y: Day la chuc nang gan phong thu cong de kiem thu.\n";
+    cout << "Hay su dung chuc nang kiem tra tat ca xung dot "
+         << "de phat hien loi.\n";
+}
 // Xem thoi khoa bieu theo giang vien
 void hienThiThoiKhoaBieuTheoGiangVien() {
     if (danhSachLopHocPhan.empty()) {
@@ -312,6 +391,7 @@ void menuThoiKhoaBieu() {
         cout << "1. Xem theo giang vien\n";
         cout << "2. Xem theo phong hoc\n";
         cout << "3. Kiem tra trung lich giang vien\n";
+        cout << "4. Kiem tra tat ca xung dot\n";
         cout << "0. Quay lai\n";
         cout << "Nhap lua chon: ";
 
@@ -321,21 +401,28 @@ void menuThoiKhoaBieu() {
             case 1:
                 hienThiThoiKhoaBieuTheoGiangVien();
                 break;
+
             case 2:
                 hienThiThoiKhoaBieuTheoPhong();
                 break;
+
             case 3:
                 quanLy.kiemTraTrungGiangVien(danhSachLopHocPhan);
                 break;
+
+            case 4:
+                quanLy.kiemTraTatCaXungDot(danhSachLopHocPhan);
+                break;
+
             case 0:
                 break;
+
             default:
                 cout << "Lua chon khong hop le!\n";
         }
 
     } while (chon != 0);
 }
-
 // Tao lop hoc phan mau
 void taoLopHocPhanMau() {
     if (!danhSachLopHocPhan.empty()) {
@@ -358,6 +445,7 @@ void menuLopHocPhan() {
         cout << "2. Hien thi danh sach lop hoc phan\n";
         cout << "3. Kiem tra phong hoc phu hop\n";
         cout << "4. Tao du lieu lop hoc phan mau\n";
+        cout << "5. Xep phong thu cong (kiem thu xung dot)\n";
         cout << "0. Quay lai\n";
         cout << "Nhap lua chon: ";
 
@@ -376,6 +464,9 @@ void menuLopHocPhan() {
             case 4:
                 taoLopHocPhanMau();
                 break;
+            case 5:
+            	xepPhongThuCong();
+            	break;
             case 0:
                 break;
             default:
