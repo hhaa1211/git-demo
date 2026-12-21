@@ -3,6 +3,8 @@
 #include <limits>
 #include <string>
 #include <vector>
+#include <sstream>
+#include <cstdlib>
 #include "PhongHoc.h"
 #include "QuanLyLich.h"
 #include "TietHoc.h"
@@ -23,15 +25,21 @@ XepTheoGiangVien chienLuocGiangVien;
 XepLich* boXepLich = &chienLuocPhong;
 
 // Ham nhap so nguyen an toan
-bool nhapSoNguyen(int& x) {
-    if (cin >> x) {
-        return true;
+bool nhapSoNguyen(int &n) {
+    string dong;
+
+    // Doc toan bo mot dong nguoi dung nhap
+    if (!getline(cin, dong)) {
+        cout << "\nDa ket thuc nhap lieu!\n";
+        exit(0);
+    }
+    // Kiem tra co du lieu thua khong
+    if (ss >> du) {
+        cout << "Chi duoc nhap mot so nguyen!\n";
+        return false;
     }
 
-    cout << "Vui long nhap so nguyen hop le!\n";
-    cin.clear();
-    cin.ignore(numeric_limits<streamsize>::max(), '\n');
-    return false;
+    return true;
 }
 
 // Them giang vien
