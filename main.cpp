@@ -33,6 +33,17 @@ bool nhapSoNguyen(int &n) {
         cout << "\nDa ket thuc nhap lieu!\n";
         exit(0);
     }
+
+    // Tach du lieu de kiem tra
+    stringstream ss(dong);
+    string du;
+
+    // Kiem tra co nhap duoc so nguyen khong
+    if (!(ss >> n)) {
+        cout << "Du lieu khong hop le! Vui long nhap so nguyen.\n";
+        return false;
+    }
+
     // Kiem tra co du lieu thua khong
     if (ss >> du) {
         cout << "Chi duoc nhap mot so nguyen!\n";
