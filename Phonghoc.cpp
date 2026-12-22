@@ -1,6 +1,5 @@
 #include "PhongHoc.h"
 #include "LopHocPhan.h"
-
 PhongHoc::PhongHoc(string ma, int sc) : maPhong(ma), sucChuaToiDa(sc) {}
 string PhongHoc::getMaPhong() const { return maPhong; }
 int PhongHoc::sucChua() const { return sucChuaToiDa; }

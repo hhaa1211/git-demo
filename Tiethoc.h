@@ -1,6 +1,5 @@
 #ifndef TIETHOC_H
 #define TIETHOC_H
-
 #include <iostream>
 #include <string>
 using namespace std;

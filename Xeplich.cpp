@@ -10,7 +10,6 @@ void XepLich::xoaLichCu(const vector<LopHocPhan*>& dsLop) {
         if (dsLop[i] != NULL) dsLop[i]->setMaPhong("");
     }
 }
-
 bool XepLich::trungPhongKhiXep(const LopHocPhan* lop, const PhongHoc* phong, const vector<LopHocPhan*>& dsLop) const {
     if (lop == NULL || phong == NULL) return false;
     for (int i = 0; i < soLop; i++) {
